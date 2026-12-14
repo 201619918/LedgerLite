@@ -1,0 +1,48 @@
+server:
+  port: 3000
+  servlet:
+    context-path: /api/v1
+
+spring:
+  application:
+    name: ledgerlite-api-spring
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DB_USER:ledger}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: always
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: input
+
+jwt:
+  secret: ${JWT_SECRET}
+  expires-in-days: 7
+
+wx:
+  appid: ${WX_APPID:}
+  secret: ${WX_APPSECRET:}
+
+snowflake:
+  worker-id: ${SNOWFLAKE_WORKER_ID:1}
+  datacenter-id: ${SNOWFLAKE_DATACENTER_ID:1}
+
+springdoc:
+  swagger-ui:
+    path: /docs
+  api-docs:
+    path: /v3/api-docs
+
+logging:
+  level:
+    com.ledgerlite.api: INFO

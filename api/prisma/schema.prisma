@@ -1,0 +1,75 @@
+// LedgerLite Prisma schema
+// 映射服务器上 ledgerlite schema 的四张现有表（001_create_tables.sql）
+// 注意：使用 ?schema=ledgerlite 连接串，Prisma 会自动在该 schema 下找表
+// 表已由 SQL 建成，此 schema 只用于生成客户端类型，无需 prisma migrate
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           BigInt        @id
+  phone        String        @unique @db.VarChar(20)
+  email        String?       @unique @db.VarChar(255)
+  passwordHash String        @map("password_hash") @db.VarChar(255)
+  nickname     String?       @db.VarChar(100)
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  accounts     Account[]
+  categories   Category[]
+  transactions Transaction[]
+
+  @@map("ll_user_t")
+}
+
+model Account {
+  id        BigInt        @id
+  userId    BigInt        @map("user_id")
+  name      String        @db.VarChar(50)
+  type      String        @db.VarChar(20)
+  isDefault Boolean       @default(false) @map("is_default")
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@map("ll_account_t")
+}
+
+model Category {
+  id        BigInt        @id
+  userId    BigInt?       @map("user_id")
+  name      String        @db.VarChar(50)
+  type      String        @db.VarChar(10)
+  icon      String?       @db.VarChar(100)
+  sortOrder Int           @default(0) @map("sort_order")
+  isSystem  Boolean       @default(false) @map("is_system")
+
+  user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@map("ll_category_t")
+}
+
+model Transaction {
+  id           BigInt    @id
+  userId       BigInt    @map("user_id")
+  accountId    BigInt    @map("account_id")
+  categoryId   BigInt    @map("category_id")
+  type         String    @db.VarChar(10)
+  amountCents  BigInt    @map("amount_cents")
+  note         String?
+  occurredAt   DateTime  @map("occurred_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account  Account  @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@map("ll_transaction_t")
+}

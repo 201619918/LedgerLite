@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "cn.zhengsiqi.liushui",
+        "sha256_cert_fingerprints": ["8B:FB:2B:93:E2:BB:54:3A:28:61:2E:B8:D8:21:32:29:98:06:A8:83:7E:CE:25:27:0B:16:12:5C:55:D5:89:73"]
+      }
+    }]
